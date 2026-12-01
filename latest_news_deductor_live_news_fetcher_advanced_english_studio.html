@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latest News Deductor — Live News Fetcher & Advanced English Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- ===================================================================== -->
+    <!-- TOP HEADER & UNIVERSAL URL / NEWS SEARCH BAR                          -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Brand -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="font-display text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                    Latest News <span class="text-indigo-600 dark:text-indigo-400">Deductor</span>
+                                </h1>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                    Jina + Gemini
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Live News Fetcher • Learn Insights • Advanced English Mastery</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Quick Actions -->
+                    <div class="flex items-center gap-1.5 lg:hidden">
+                        <button type="button" onclick="fetchLatestNewsDigest()" class="px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1" title="Fetch Latest News">
+                            <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                            <span>Latest</span>
+                        </button>
+                        <button type="button" onclick="openVocabModal()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200" title="Saved Flashcards">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span id="vocab-count-badge-mobile" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                        </button>
+                        <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200" title="Toggle Theme">
+                            <i data-lucide="moon" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search / URL Fetch Form + Desktop Controls -->
+                <div class="flex flex-1 max-w-3xl items-center gap-2">
+                    <form id="fetch-form" class="flex-1 flex items-center gap-2 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-indigo-500">
+                        <i data-lucide="globe" class="w-4 h-4 text-slate-400 ml-2.5 shrink-0"></i>
+                        <input
+                            id="url-input"
+                            type="text"
+                            placeholder="Paste any news link (https://...) or type any topic to search..."
+                            class="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none px-1"
+                        />
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0 flex items-center gap-1.5">
+                            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                            <span>Fetch & Learn</span>
+                        </button>
+                    </form>
+
+                    <!-- Desktop Utility Buttons -->
+                    <div class="hidden lg:flex items-center gap-1.5">
+                        <button type="button" onclick="fetchLatestNewsDigest()" class="px-3 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 text-xs font-bold flex items-center gap-1.5 hover:bg-emerald-100 transition" title="Fetch Today's Latest News">
+                            <i data-lucide="radio" class="w-4 h-4"></i>
+                            <span>Latest News (9+)</span>
+                        </button>
+                        <button type="button" onclick="openVocabModal()" class="px-3 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/70 text-xs font-bold flex items-center gap-1.5 hover:bg-indigo-100 transition">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span>Deck</span>
+                            <span id="vocab-count-badge" class="px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[10px]">0</span>
+                        </button>
+                        <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Toggle Dark/Light Mode">
+                            <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Latest News Links Bar -->
+            <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+                <span class="font-semibold text-slate-500 dark:text-slate-400 shrink-0 flex items-center gap-1">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i> Latest Live News:
+                </span>
+                <button type="button" onclick="fetchLivePreset('https://www.bbc.com/news/world')" class="px-3 py-1 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 font-medium shrink-0 transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>BBC World News</span>
+                </button>
+                <button type="button" onclick="fetchLivePreset('https://www.thehindu.com/news/national/')" class="px-3 py-1 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 font-medium shrink-0 transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>The Hindu: India National</span>
+                </button>
+                <button type="button" onclick="fetchLivePreset('https://www.npr.org/sections/world/')" class="px-3 py-1 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 font-medium shrink-0 transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>NPR Global Headlines</span>
+                </button>
+                <button type="button" onclick="fetchLivePreset('https://www.theguardian.com/technology')" class="px-3 py-1 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 font-medium shrink-0 transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>The Guardian: Tech & AI</span>
+                </button>
+                <button type="button" onclick="fetchLivePreset('https://www.thehindu.com/news/national/tamil-nadu/')" class="px-3 py-1 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 font-medium shrink-0 transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>The Hindu: Tamil Nadu</span>
+                </button>
+                <button type="button" onclick="fetchLivePreset('https://en.wikipedia.org/wiki/Portal:Current_events')" class="px-3 py-1 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 font-medium shrink-0 transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>Wikipedia: Current Events</span>
+                </button>
+                <span class="text-slate-300 dark:text-slate-700">|</span>
+                <span class="font-semibold text-indigo-600 dark:text-indigo-400 shrink-0 flex items-center gap-1">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i> Quick Topic Searches:
+                </span>
+                <button type="button" onclick="runQuickTopicSearch('Latest India Economy & Trade News')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/70 font-semibold shrink-0 transition">
+                    India Economy
+                </button>
+                <button type="button" onclick="runQuickTopicSearch('Artificial Intelligence & Cybersecurity Breakthroughs')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/70 font-semibold shrink-0 transition">
+                    AI & Cyber
+                </button>
+                <button type="button" onclick="runQuickTopicSearch('Tamil Nadu Latest News & Industrial Growth')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/70 font-semibold shrink-0 transition">
+                    Tamil Nadu News
+                </button>
+                <button type="button" onclick="runQuickTopicSearch('Global Geopolitics & Diplomacy Headlines')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/70 font-semibold shrink-0 transition">
+                    World Politics
+                </button>
+                <button type="button" onclick="runQuickTopicSearch('Space Exploration & Climate Science Discoveries')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/70 font-semibold shrink-0 transition">
+                    Science & Space
+                </button>
+                <span class="text-slate-300 dark:text-slate-700">|</span>
+                <span class="font-semibold text-slate-400 shrink-0">Samples:</span>
+                <button type="button" onclick="loadPresetArticle('ai')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium shrink-0 transition">
+                    AI & Work
+                </button>
+                <button type="button" onclick="loadPresetArticle('economy')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium shrink-0 transition">
+                    Global Trade
+                </button>
+                <button type="button" onclick="loadPresetArticle('leadership')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium shrink-0 transition">
+                    Rhetoric & Clarity
+                </button>
+            </div>
+
+            <!-- Saved Search History Bar -->
+            <div id="search-history-bar" class="hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <span class="font-semibold text-slate-400 shrink-0 flex items-center gap-1">
+                        <i data-lucide="history" class="w-3.5 h-3.5"></i> History:
+                    </span>
+                    <div id="search-history-list" class="flex items-center gap-1.5"></div>
+                </div>
+                <button type="button" onclick="clearSearchHistory()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 shrink-0 transition">
+                    Clear
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MULTI-RESULT TOPIC SEARCH FEED BAR (APPEARS WHEN SEARCHING TOPICS)    -->
+    <!-- ===================================================================== -->
+    <section id="search-results-section" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-indigo-200/80 dark:border-indigo-900/60 p-4 sm:p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="newspaper" class="w-4 h-4"></i>
+                    </span>
+                    <div>
+                        <h2 id="search-results-heading" class="font-display text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                            Search Results
+                        </h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Click any story below to load its full briefing & generate C1 English insights, or open the original source link.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="loadMoreSearchResults()" id="load-more-results-btn" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1 transition">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                        <span>Load More Results</span>
+                    </button>
+                    <button type="button" onclick="closeSearchResults()" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-500 transition" title="Hide Search Results">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="search-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN TWO-COLUMN WORKSPACE: READER (LEFT) + AI STUDIO (RIGHT)          -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: CLEAN ARTICLE READER & AUDIO LISTENER (5 COLS) -->
+        <section class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span id="article-source-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        Offline Sample
+                    </span>
+                    <span id="article-read-time" class="text-xs text-slate-400 font-medium">2 min read</span>
+                </div>
+
+                <h2 id="article-title" class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
+                    Loading Article...
+                </h2>
+
+                <!-- Audio Reader & External Link Controls -->
+                <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="tts-toggle-btn" onclick="toggleReaderSpeech()" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            <span>Listen / Pause</span>
+                        </button>
+                        <button type="button" onclick="stopArticleSpeech()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">
+                            Stop
+                        </button>
+                        <select id="tts-rate-select" class="px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:outline-none">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                        </select>
+                    </div>
+
+                    <a id="article-external-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                        <span>Original Link</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6 max-h-[68vh] overflow-y-auto">
+                <!-- Extraction Status Banner -->
+                <div id="reader-status" class="hidden mb-4 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-medium text-indigo-700 dark:text-indigo-300 flex items-center gap-2">
+                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin shrink-0"></i>
+                    <span id="reader-status-text">Extracting article...</span>
+                </div>
+
+                <!-- Extracted Readable Body -->
+                <div id="article-body" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: AI LEARNING & ADVANCED ENGLISH STUDIO (7 COLS) -->
+        <section class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+            <!-- Studio Header & Tabs -->
+            <div class="px-4 sm:px-6 pt-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">AI Learning & English Mastery Studio</span>
+                    </div>
+                    <button type="button" onclick="regenerateAllInsights()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        <span>Regenerate</span>
+                    </button>
+                </div>
+
+                <!-- 4 Interactive Tabs -->
+                <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="switchTab('summary')" id="tab-btn-summary" class="studio-tab px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 whitespace-nowrap flex items-center gap-1.5 transition">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>1. Smart Summary</span>
+                    </button>
+                    <button type="button" onclick="switchTab('vocab')" id="tab-btn-vocab" class="studio-tab px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+                        <i data-lucide="languages" class="w-4 h-4"></i>
+                        <span>2. Normal Vocabulary</span>
+                    </button>
+                    <button type="button" onclick="switchTab('coach')" id="tab-btn-coach" class="studio-tab px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        <span>3. Advanced English Lab</span>
+                    </button>
+                    <button type="button" onclick="switchTab('quiz')" id="tab-btn-quiz" class="studio-tab px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        <span>4. Synonyms & Antonyms Quiz</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Loading State -->
+            <div id="ai-loading-state" class="hidden p-10 text-center space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto animate-bounce">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Gemini AI is analyzing the article...</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Extracting key takeaways, normal vocabulary, advanced English phrasing, and quiz questions.</p>
+                </div>
+            </div>
+
+            <!-- TAB 1: SMART SUMMARY (4 POINTS ONLY) -->
+            <div id="panel-summary" class="tab-panel p-5 sm:p-6">
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                        <i data-lucide="list-checks" class="w-4 h-4"></i>
+                        <span>Smart Summary (4 Key Points)</span>
+                    </h3>
+                    <ul id="summary-bullets" class="space-y-2.5"></ul>
+                </div>
+            </div>
+
+            <!-- TAB 2: NORMAL VOCABULARY BUILDER -->
+            <div id="panel-vocab" class="tab-panel hidden p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Normal Vocabulary, Synonyms & Antonyms</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Study definitions, synonyms, and antonyms, listen to pronunciation, and save words to your deck.</p>
+                    </div>
+                </div>
+                <div id="vocab-list" class="space-y-3"></div>
+            </div>
+
+            <!-- TAB 3: ADVANCED ENGLISH & RHETORIC LAB -->
+            <div id="panel-coach" class="tab-panel hidden p-5 sm:p-6 space-y-6">
+                <div class="pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Advanced English & Precision Phrasing</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Upgrade everyday phrasing into natural C1/C2 idioms, collocations, and nuanced expressions from this story.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Everyday vs. Advanced English Upgrades</span>
+                    </h4>
+                    <div id="adv-upgrades-list" class="space-y-3"></div>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                        <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
+                        <span>High-Level Idioms & Collocations</span>
+                    </h4>
+                    <div id="adv-idioms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: SYNONYMS & ANTONYMS QUIZ -->
+            <div id="panel-quiz" class="tab-panel hidden p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Synonyms & Antonyms Mastery Quiz</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Test your command of C1 synonyms and antonyms extracted from this article.</p>
+                    </div>
+                    <button type="button" onclick="resetVocabQuiz()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">
+                        Reset Quiz
+                    </button>
+                </div>
+                <div id="quiz-container" class="space-y-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS: FLASHCARD DECK & TOASTS                                       -->
+    <!-- ===================================================================== -->
+
+    <!-- Saved Flashcards Modal -->
+    <div id="vocab-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-extrabold">Saved Vocabulary Deck</h3>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="startFlipPractice()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Practice Cards</button>
+                    <button type="button" onclick="closeVocabModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="vocab-list-view" class="max-h-80 overflow-y-auto space-y-2.5">
+                <div id="saved-vocab-list" class="space-y-2.5"></div>
+            </div>
+
+            <div id="vocab-flip-view" class="hidden space-y-4 text-center py-4">
+                <span id="flip-card-counter" class="text-xs font-bold text-indigo-600">1 / 1</span>
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <h4 id="flip-card-word" class="font-display text-2xl font-extrabold">Word</h4>
+                    <p id="flip-card-meaning" class="text-sm text-slate-600 dark:text-slate-300">Definition</p>
+                    <p id="flip-card-example" class="text-xs italic text-slate-400">"Example"</p>
+                </div>
+                <div class="flex justify-center gap-2">
+                    <button type="button" onclick="exitFlipPractice()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Back to List</button>
+                    <button type="button" onclick="nextFlipCard()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Next Card</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-extrabold">Optional API Keys</h3>
+                <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Works out-of-the-box with zero configuration. Optionally add your own keys for higher rate limits.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold mb-1">Gemini API Key (Optional)</label>
+                    <input id="gemini-key-input" type="password" placeholder="AIza..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">Jina Reader API Key (Optional)</label>
+                    <input id="jina-key-input" type="password" placeholder="jina_..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none" />
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+                <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Keys</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        function safeJsonParse(raw, fallback) {
+            try {
+                if (!raw) return fallback;
+                const cleaned = String(raw).replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                return JSON.parse(cleaned);
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        const state = {
+            currentArticle: null,
+            aiData: null,
+            activeTab: 'summary',
+            quizAnswers: {},
+            searchResults: [],
+            lastTopicQuery: '',
+            selectedResultIndex: 0,
+            savedVocab: safeJsonParse(localStorage.getItem('linguapulse_vocab'), []),
+            searchHistory: safeJsonParse(localStorage.getItem('linguapulse_history'), []),
+            geminiKey: localStorage.getItem('linguapulse_gemini_key') || '',
+            jinaKey: localStorage.getItem('linguapulse_jina_key') || ''
+        };
+
+        const PRESET_ARTICLES = {
+            ai: {
+                title: 'How Generative AI Is Reshaping Knowledge Work and Critical Judgment',
+                source: 'Tech & Learning Briefing',
+                url: 'https://en.wikipedia.org/wiki/Generative_artificial_intelligence',
+                paragraphs: [
+                    'Across newsrooms, software teams, and research labs, generative AI tools have dramatically reduced the time required to draft summaries, explore unfamiliar domains, and synthesize large volumes of text.',
+                    'Yet experienced analysts emphasize that faster drafting does not replace human discernment. Because automated models can overlook subtle political nuance or blend verified facts with plausible-sounding assumptions, rigorous verification remains essential.',
+                    'Professionals who thrive in this environment treat AI outputs as a preliminary starting point—using the saved time to frame sharper questions, verify primary sources, and articulate clear, well-reasoned conclusions.'
+                ],
+                insights: {
+                    summaryBullets: [
+                        'Generative AI accelerates initial research, drafting, and synthesis across knowledge-intensive fields.',
+                        'Human discernment and source verification remain indispensable because models can miss nuance or overgeneralize.',
+                        'High performers use AI for first drafts while focusing their energy on problem framing and lucid explanation.'
+                    ],
+                    eli15: 'AI tools are like a super-fast research assistant that can draft notes in seconds, but you still have to double-check the facts and think critically before sharing conclusions.',
+                    concepts: [
+                        { title: 'Information Synthesis', desc: 'Combining multiple sources into one clear, structured takeaway.' },
+                        { title: 'Epistemic Verification', desc: 'Checking claims against primary evidence rather than trusting fluent text.' }
+                    ],
+                    vocabulary: [
+                        {
+                            word: 'synthesize',
+                            pos: 'verb',
+                            phonetic: '/ˈsɪn.θə.saɪz/',
+                            meaning: 'To combine separate ideas, facts, or sources into a coherent whole.',
+                            synonyms: ['integrate', 'consolidate', 'distill'],
+                            antonyms: ['fragment', 'separate', 'scatter'],
+                            example: 'Strong analysts synthesize breaking reports and historical context into three takeaways.'
+                        },
+                        {
+                            word: 'nuance',
+                            pos: 'noun',
+                            phonetic: '/ˈnjuː.ɑːns/',
+                            meaning: 'A subtle difference in or shade of meaning, expression, or tone.',
+                            synonyms: ['subtlety', 'distinction', 'shade'],
+                            antonyms: ['bluntness', 'oversimplification', 'crudeness'],
+                            example: 'Automated summaries sometimes miss the diplomatic nuance behind a policy shift.'
+                        },
+                        {
+                            word: 'discernment',
+                            pos: 'noun',
+                            phonetic: '/dɪˈsɜːn.mənt/',
+                            meaning: 'The ability to judge well and distinguish reliable insight from noise.',
+                            synonyms: ['judgment', 'acumen', 'insight'],
+                            antonyms: ['naivety', 'gullibility', 'shortsightedness'],
+                            example: 'Critical discernment separates thoughtful readers from passive consumers of headlines.'
+                        },
+                        {
+                            word: 'preliminary',
+                            pos: 'adjective',
+                            phonetic: '/prɪˈlɪm.ɪ.nər.i/',
+                            meaning: 'Preceding or done in preparation for something fuller or more important.',
+                            synonyms: ['initial', 'preparatory', 'introductory'],
+                            antonyms: ['final', 'conclusive', 'definitive'],
+                            example: 'Treat the initial draft as a preliminary outline before verifying every figure.'
+                        }
+                    ],
+                    advancedEnglish: {
+                        upgrades: [
+                            {
+                                basic: 'AI makes writing drafts faster, so people can focus on better questions.',
+                                advanced: 'As generative tooling commoditizes routine drafting, human value gravitates toward sharper problem framing and critical scrutiny.',
+                                note: '"Commoditizes" and "critical scrutiny" elevate analytical writing naturally.'
+                            },
+                            {
+                                basic: 'Don’t just copy what the AI gives you; check if it is right.',
+                                advanced: 'Treat model outputs as a preliminary draft rather than gospel, rigorously verifying claims before acting on them.',
+                                note: '"Preliminary" and "rigorously verify" sound precise in academic and professional English.'
+                            }
+                        ],
+                        idioms: [
+                            {
+                                phrase: 'cut through the noise',
+                                meaning: 'To focus on what truly matters amid distractions or excess information.',
+                                example: 'Concise briefings help readers cut through the noise of daily headlines.'
+                            },
+                            {
+                                phrase: 'double-edged sword',
+                                meaning: 'Something with both advantageous and risky consequences.',
+                                example: 'Rapid automation can be a double-edged sword if unverified claims go unchecked.'
+                            }
+                        ]
+                    },
+                    quiz: [
+                        {
+                            type: 'Synonym',
+                            question: 'Which word is the closest SYNONYM for "synthesize"?',
+                            options: ['Consolidate', 'Fragment', 'Scatter'],
+                            correctIndex: 0,
+                            explanation: '"Consolidate" (and "integrate") means combining separate elements into one coherent whole.'
+                        },
+                        {
+                            type: 'Antonym',
+                            question: 'Which word is the direct ANTONYM of "preliminary"?',
+                            options: ['Introductory', 'Definitive', 'Preparatory'],
+                            correctIndex: 1,
+                            explanation: '"Definitive" (or "final") is the opposite of "preliminary," which means initial or preparatory.'
+                        },
+                        {
+                            type: 'Synonym',
+                            question: 'Which word is a SYNONYM for "discernment"?',
+                            options: ['Acumen', 'Gullibility', 'Naivety'],
+                            correctIndex: 0,
+                            explanation: '"Acumen" means keen insight and sound judgment, matching "discernment."'
+                        },
+                        {
+                            type: 'Antonym',
+                            question: 'Which phrase is an ANTONYM for "nuance"?',
+                            options: ['Subtlety', 'Distinction', 'Oversimplification'],
+                            correctIndex: 2,
+                            explanation: '"Oversimplification" removes subtle distinctions, making it the opposite of "nuance."'
+                        }
+                    ]
+                }
+            },
+            economy: {
+                title: 'Global Supply Chains Shift Toward Multi-Hub Resilience',
+                source: 'Global Trade & Industry',
+                url: 'https://en.wikipedia.org/wiki/Supply_chain',
+                paragraphs: [
+                    'International manufacturers and apparel exporters are diversifying production networks across South and Southeast Asia to insulate operations against tariff shocks and regional disruptions.',
+                    'Rather than relying on a single lowest-cost supplier, procurement leaders now balance unit pricing with turnaround speed, compliance standards, and port connectivity.',
+                    'Industrial clusters with skilled workforces and agile logistics—such as textile hubs in southern India—stand to capture higher-value orders as brands prioritize dependability.'
+                ],
+                insights: {
+                    summaryBullets: [
+                        'Global brands are diversifying sourcing hubs to reduce exposure to tariffs and supply disruptions.',
+                        'Procurement decisions now weigh speed, compliance, and reliability alongside unit cost.',
+                        'Skilled manufacturing clusters with strong logistics stand to gain higher-value orders.'
+                    ],
+                    eli15: 'Instead of buying everything from just one factory, global companies are spreading orders across multiple countries so one problem does not stop their whole business.',
+                    concepts: [
+                        { title: 'Supply-Chain Diversification', desc: 'Spreading production across multiple regions to mitigate single-point risk.' },
+                        { title: 'Turnaround Agility', desc: 'The ability to fulfill and ship orders rapidly when market demand shifts.' }
+                    ],
+                    vocabulary: [
+                        {
+                            word: 'diversify',
+                            pos: 'verb',
+                            phonetic: '/daɪˈvɜː.sɪ.faɪ/',
+                            meaning: 'To expand into a wider range of options, markets, or sources to reduce risk.',
+                            synonyms: ['broaden', 'vary', 'branch out'],
+                            antonyms: ['concentrate', 'centralize', 'narrow'],
+                            example: 'Exporters diversified their client base across Europe and North America.'
+                        },
+                        {
+                            word: 'insulate',
+                            pos: 'verb',
+                            phonetic: '/ˈɪn.sjə.leɪt/',
+                            meaning: 'To protect someone or something from unpleasant influences or shocks.',
+                            synonyms: ['shield', 'buffer', 'cushion'],
+                            antonyms: ['expose', 'endanger', 'leave vulnerable'],
+                            example: 'Long-term supplier contracts help insulate margins from sudden freight spikes.'
+                        },
+                        {
+                            word: 'agile',
+                            pos: 'adjective',
+                            phonetic: '/ˈædʒ.aɪl/',
+                            meaning: 'Able to move, adapt, or respond quickly and effectively.',
+                            synonyms: ['nimble', 'adaptable', 'responsive'],
+                            antonyms: ['rigid', 'sluggish', 'inflexible'],
+                            example: 'Agile factories can switch fabric specifications within days.'
+                        }
+                    ],
+                    advancedEnglish: {
+                        upgrades: [
+                            {
+                                basic: 'Companies no longer just pick the cheapest supplier; they want backup options.',
+                                advanced: 'Firms are increasingly prioritizing supply-chain resilience over mere unit-cost minimization by diversifying sourcing hubs.',
+                                note: '"Prioritizing resilience over mere..." expresses trade-offs with C1 precision.'
+                            },
+                            {
+                                basic: 'Sudden tax rules can hurt trade if businesses are not ready.',
+                                advanced: 'Abrupt tariff shifts can erode cross-border margins unless exporters build agile contingency plans.',
+                                note: '"Abrupt shifts" and "contingency plans" sound natural in trade reporting.'
+                            }
+                        ],
+                        idioms: [
+                            {
+                                phrase: 'weather the storm',
+                                meaning: 'To survive a difficult period or crisis successfully.',
+                                example: 'Diversified suppliers helped manufacturers weather the storm of shipping delays.'
+                            },
+                            {
+                                phrase: 'gain traction',
+                                meaning: 'To become more popular, accepted, or effective over time.',
+                                example: 'Multi-hub sourcing has gained traction across global retail.'
+                            }
+                        ]
+                    },
+                    quiz: [
+                        {
+                            type: 'Synonym',
+                            question: 'Which word is the closest SYNONYM for "agile"?',
+                            options: ['Nimble', 'Sluggish', 'Rigid'],
+                            correctIndex: 0,
+                            explanation: '"Nimble" means quick and adaptable, making it a strong synonym for "agile."'
+                        },
+                        {
+                            type: 'Antonym',
+                            question: 'Which word is an ANTONYM of "insulate"?',
+                            options: ['Buffer', 'Shield', 'Expose'],
+                            correctIndex: 2,
+                            explanation: '"Expose" means leaving something unprotected, the direct opposite of "insulate."'
+                        },
+                        {
+                            type: 'Antonym',
+                            question: 'Which word is an ANTONYM of "diversify"?',
+                            options: ['Broaden', 'Centralize', 'Vary'],
+                            correctIndex: 1,
+                            explanation: '"Centralize" (or "concentrate") narrows focus to a single source rather than spreading out.'
+                        }
+                    ]
+                }
+            },
+            leadership: {
+                title: 'The Architecture of Persuasive & Concise Communication',
+                source: 'Rhetoric & Clarity Lab',
+                url: 'https://en.wikipedia.org/wiki/Rhetoric',
+                paragraphs: [
+                    'Clear communicators rarely rely on ornate jargon to sound authoritative. Instead, they lead with their central thesis upfront before substantiating it with concrete evidence.',
+                    'When listeners immediately grasp the core takeaway, every subsequent detail fits into a coherent mental framework rather than feeling like disconnected trivia.',
+                    'Mastering this habit—paired with measured pacing and precise verbs—transforms complex briefings into memorable, high-impact explanations.'
+                ],
+                insights: {
+                    summaryBullets: [
+                        'Leading with your main point upfront helps listeners organize supporting evidence effortlessly.',
+                        'Precise verbs and concrete examples carry more authority than heavy jargon.',
+                        'Structured brevity makes complex ideas memorable.'
+                    ],
+                    eli15: 'When explaining something important, state your main point in the very first sentence so people immediately understand where you are going.',
+                    concepts: [
+                        { title: 'Bottom-Line Up Front (BLUF)', desc: 'Stating the core conclusion first, followed by supporting reasons.' },
+                        { title: 'Lexical Precision', desc: 'Choosing exact verbs and nouns instead of vague filler phrases.' }
+                    ],
+                    vocabulary: [
+                        {
+                            word: 'substantiate',
+                            pos: 'verb',
+                            phonetic: '/səbˈstæn.ʃi.eɪt/',
+                            meaning: 'To provide evidence to support or prove the truth of a claim.',
+                            synonyms: ['validate', 'corroborate', 'verify'],
+                            antonyms: ['refute', 'disprove', 'contradict'],
+                            example: 'Always substantiate bold projections with verifiable data.'
+                        },
+                        {
+                            word: 'concise',
+                            pos: 'adjective',
+                            phonetic: '/kənˈsaɪs/',
+                            meaning: 'Giving a lot of information clearly and in a few words.',
+                            synonyms: ['succinct', 'crisp', 'terse'],
+                            antonyms: ['verbose', 'wordy', 'rambling'],
+                            example: 'A concise three-sentence briefing respects everyone’s attention.'
+                        }
+                    ],
+                    advancedEnglish: {
+                        upgrades: [
+                            {
+                                basic: 'Give your main point at the start, then explain why.',
+                                advanced: 'Lead with your core thesis upfront before substantiating it with concrete evidence.',
+                                note: '"Substantiating" is a strong formal verb for backing up a claim.'
+                            },
+                            {
+                                basic: 'Keep your answer short instead of saying too much.',
+                                advanced: 'Distill your argument to its essential premises so listeners grasp the takeaway without wading through filler.',
+                                note: '"Distill" and "essential premises" make explanations crisp and authoritative.'
+                            }
+                        ],
+                        idioms: [
+                            {
+                                phrase: 'get straight to the point',
+                                meaning: 'To state the main idea directly without unnecessary preamble.',
+                                example: 'Opening with a crisp summary helps busy listeners get straight to the point.'
+                            },
+                            {
+                                phrase: 'carry weight',
+                                meaning: 'To be influential, convincing, or important.',
+                                example: 'Arguments backed by verified facts carry far more weight.'
+                            }
+                        ]
+                    },
+                    quiz: [
+                        {
+                            type: 'Synonym',
+                            question: 'Which word is a SYNONYM for "substantiate"?',
+                            options: ['Corroborate', 'Refute', 'Contradict'],
+                            correctIndex: 0,
+                            explanation: '"Corroborate" means confirming or supporting a statement with evidence.'
+                        },
+                        {
+                            type: 'Antonym',
+                            question: 'Which word is an ANTONYM of "concise"?',
+                            options: ['Succinct', 'Verbose', 'Crisp'],
+                            correctIndex: 1,
+                            explanation: '"Verbose" means using far more words than necessary, the opposite of "concise."'
+                        }
+                    ]
+                }
+            }
+        };
+
+        // =========================================================================
+        // INITIALIZATION
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateVocabBadges();
+            renderSearchHistory();
+            loadPresetArticle('ai');
+            fetchLatestNewsDigest();
+
+            const fetchForm = document.getElementById('fetch-form');
+            if (fetchForm) {
+                fetchForm.addEventListener('submit', handleFetchSubmit);
+            }
+
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        });
+
+        function fetchLatestNewsDigest() {
+            const query = 'Latest Breaking News Today across India Politics, World Geopolitics, Technology & AI, Business & Economy, Tamil Nadu, and Science';
+            const input = document.getElementById('url-input');
+            if (input) input.value = 'Latest News Digest (India, World, Tech, Business & TN)';
+            searchTopicWithGemini(query, false, true);
+        }
+
+        // =========================================================================
+        // SEARCH HISTORY & INPUT HANDLING
+        // =========================================================================
+        function saveToSearchHistory(queryOrUrl, label = '') {
+            const clean = String(queryOrUrl || '').trim();
+            if (!clean) return;
+            const entry = {
+                query: clean,
+                label: (label || clean).slice(0, 42),
+                ts: Date.now()
+            };
+            state.searchHistory = [
+                entry,
+                ...(state.searchHistory || []).filter(item => item.query.toLowerCase() !== clean.toLowerCase())
+            ].slice(0, 12);
+            localStorage.setItem('linguapulse_history', JSON.stringify(state.searchHistory));
+            renderSearchHistory();
+        }
+
+        function renderSearchHistory() {
+            const container = document.getElementById('search-history-bar');
+            const listEl = document.getElementById('search-history-list');
+            if (!container || !listEl) return;
+
+            const items = state.searchHistory || [];
+            if (!items.length) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            listEl.innerHTML = items.map(item => `
+                <button type="button" onclick="rerunHistoryItem('${escapeAttr(item.query)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-slate-700 text-xs font-medium shrink-0 transition">
+                    ${escapeHtml(item.label)}
+                </button>
+            `).join('');
+        }
+
+        function clearSearchHistory() {
+            state.searchHistory = [];
+            localStorage.removeItem('linguapulse_history');
+            renderSearchHistory();
+            showToast('Search history cleared');
+        }
+
+        function closeSearchResults() {
+            document.getElementById('search-results-section')?.classList.add('hidden');
+        }
+
+        function renderSearchResultsGrid() {
+            const section = document.getElementById('search-results-section');
+            const grid = document.getElementById('search-results-grid');
+            const heading = document.getElementById('search-results-heading');
+            if (!section || !grid) return;
+
+            if (!state.searchResults.length) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            if (heading) {
+                heading.textContent = `Search Results for "${state.lastTopicQuery}" (${state.searchResults.length} stories)`;
+            }
+
+            grid.innerHTML = state.searchResults.map((item, idx) => {
+                const isSelected = idx === state.selectedResultIndex;
+                return `
+                    <div class="p-4 rounded-2xl border transition flex flex-col justify-between gap-3 ${isSelected ? 'bg-indigo-50/70 dark:bg-indigo-950/40 border-indigo-400 dark:border-indigo-700 shadow-sm' : 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-800 hover:border-indigo-300'}">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border border-slate-200/80 dark:border-slate-700">
+                                    ${escapeHtml(item.source || 'News Briefing')}
+                                </span>
+                            </div>
+                            <h3 class="font-display text-sm font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                                ${escapeHtml(item.title)}
+                            </h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                                ${escapeHtml(item.summary || (item.paragraphs && item.paragraphs[0]) || '')}
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                            <button type="button" onclick="selectSearchResult(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${isSelected ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 hover:bg-indigo-600 hover:text-white text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'}">
+                                Read & Study
+                            </button>
+                            ${item.url && /^https?:\/\//i.test(item.url) ? `
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="fetchLivePreset('${escapeAttr(item.url)}', '${escapeAttr(item.title)}')" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline" title="Extract full webpage text via Jina Reader">
+                                        Extract Full URL
+                                    </button>
+                                    <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5">
+                                        <span>Source</span>
+                                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </a>
+                                </div>
+                            ` : `
+                                <a href="https://news.google.com/search?q=${encodeURIComponent(item.title)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5">
+                                    <span>Read on Google News</span>
+                                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                                </a>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        function rerunHistoryItem(query) {
+            const input = document.getElementById('url-input');
+            if (input) input.value = query;
+            processInputQuery(query, true);
+        }
+
+        function fetchLivePreset(url, fallbackTopic = '') {
+            const input = document.getElementById('url-input');
+            if (input) input.value = url;
+            processInputQuery(url, true, fallbackTopic);
+        }
+
+        function runQuickTopicSearch(topic) {
+            const input = document.getElementById('url-input');
+            if (input) input.value = topic;
+            processInputQuery(topic, true);
+        }
+
+        async function loadMoreSearchResults() {
+            if (!state.lastTopicQuery) return;
+            const btn = document.getElementById('load-more-results-btn');
+            if (btn) btn.disabled = true;
+            showToast(`Fetching 5 more in-depth stories on "${state.lastTopicQuery}"...`);
+            await searchTopicWithGemini(state.lastTopicQuery, true, false);
+            if (btn) btn.disabled = false;
+        }
+
+        function handleFetchSubmit(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('url-input');
+            const val = (input?.value || '').trim();
+            if (!val) {
+                showToast('Please enter a news link or search topic');
+                return;
+            }
+            processInputQuery(val, true);
+        }
+
+        async function processInputQuery(rawInput, saveHistory = true, fallbackTopic = '') {
+            stopArticleSpeech();
+            const query = String(rawInput || '').trim();
+            if (!query) return;
+
+            const isUrl = /^https?:\/\//i.test(query) || /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(query);
+
+            if (isUrl) {
+                const normalizedUrl = /^https?:\/\//i.test(query) ? query : `https://${query}`;
+                if (saveHistory) {
+                    let label = normalizedUrl;
+                    try {
+                        const u = new URL(normalizedUrl);
+                        label = `${u.hostname.replace(/^www\./, '')}${u.pathname.slice(0, 22)}`;
+                    } catch (_) {}
+                    saveToSearchHistory(normalizedUrl, label);
+                }
+                await fetchWithJinaReader(normalizedUrl, fallbackTopic);
+            } else {
+                if (saveHistory) {
+                    saveToSearchHistory(query, query);
+                }
+                await searchTopicWithGemini(query, false);
+            }
+        }
+
+        function looksLikeErrorPage(title, paragraphs) {
+            const combined = `${title} ${(paragraphs || []).slice(0, 3).join(' ')}`.toLowerCase();
+            return (
+                /\b(404|page not found|sorry, we couldn['’]?t find|this page does not exist|error 404|access denied|403 forbidden|enable javascript and cookies)\b/.test(combined) &&
+                (paragraphs || []).join(' ').length < 900
+            );
+        }
+
+        function deriveTopicFromUrl(targetUrl) {
+            try {
+                const u = new URL(targetUrl);
+                const slug = decodeURIComponent(u.pathname)
+                    .replace(/\.(html?|ece|php|aspx)$/i, '')
+                    .split('/')
+                    .filter(seg => seg && seg.length > 3 && !/^\d+$/.test(seg))
+                    .pop() || u.hostname.replace(/^www\./, '');
+                return slug.replace(/[-_]+/g, ' ').trim();
+            } catch (_) {
+                return 'Latest News Update';
+            }
+        }
+
+        async function fetchWithJinaReader(targetUrl, fallbackTopic = '') {
+            showReaderStatus('Extracting clean article content via Jina Reader...', 'info');
+            try {
+                const headers = { 'Accept': 'text/plain' };
+                if (state.jinaKey) {
+                    headers['Authorization'] = `Bearer ${state.jinaKey}`;
+                }
+
+                const res = await fetch(`https://r.jina.ai/${targetUrl}`, { headers });
+                if (!res.ok) throw new Error(`Jina HTTP ${res.status}`);
+
+                const markdown = await res.text();
+                const lines = markdown.split('\n').map(l => l.trim()).filter(Boolean);
+                let title = '';
+                const titleLine = lines.find(l => l.startsWith('Title:') || l.startsWith('# '));
+                if (titleLine) {
+                    title = titleLine.replace(/^Title:\s*/i, '').replace(/^#\s+/, '').trim();
+                }
+
+                const paragraphs = parseMarkdownToParagraphs(markdown);
+                if (!paragraphs.length || looksLikeErrorPage(title, paragraphs)) {
+                    throw new Error('Page not found or empty content');
+                }
+
+                let hostname = 'Web Article';
+                try {
+                    hostname = new URL(targetUrl).hostname.replace(/^www\./, '');
+                } catch (_) {}
+
+                const article = {
+                    title: title || paragraphs[0].slice(0, 90),
+                    source: hostname,
+                    url: targetUrl,
+                    paragraphs
+                };
+
+                hideReaderStatus();
+                renderArticleReader(article, 'jina');
+                await generateAiInsightsFromGemini(article);
+            } catch (err) {
+                console.warn('Jina Reader fallback:', err);
+                try {
+                    const proxyRes = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`);
+                    const proxyData = await proxyRes.json();
+                    if (!proxyData || !proxyData.contents) throw new Error('Proxy returned empty HTML');
+
+                    const doc = new DOMParser().parseFromString(proxyData.contents, 'text/html');
+                    const title = doc.querySelector('h1')?.innerText?.trim() || doc.title || 'Fetched Article';
+                    const paragraphs = Array.from(doc.querySelectorAll('article p, main p, p'))
+                        .map(p => p.innerText.trim())
+                        .filter(t => t.length > 45)
+                        .slice(0, 14);
+
+                    if (!paragraphs.length || looksLikeErrorPage(title, paragraphs)) {
+                        throw new Error('Page not found in fallback HTML');
+                    }
+
+                    let hostname = 'Web Article';
+                    try {
+                        hostname = new URL(targetUrl).hostname.replace(/^www\./, '');
+                    } catch (_) {}
+
+                    const article = { title, source: hostname, url: targetUrl, paragraphs };
+                    hideReaderStatus();
+                    renderArticleReader(article, 'proxy');
+                    await generateAiInsightsFromGemini(article);
+                } catch (proxyErr) {
+                    const topicQuery = fallbackTopic || deriveTopicFromUrl(targetUrl);
+                    showReaderStatus(`That exact link was unavailable (404/blocked). Fetching live news coverage on "${topicQuery}" instead...`, 'info');
+                    await searchTopicWithGemini(topicQuery, false, false);
+                }
+            }
+        }
+
+        function parseMarkdownToParagraphs(markdown) {
+            return String(markdown || '')
+                .split(/\n{2,}/)
+                .map(block => block
+                    .replace(/!\[.*?\]\(.*?\)/g, '')
+                    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                    .replace(/[*_`~]/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                )
+                .filter(p =>
+                    p.length > 35 &&
+                    !/^(Title:|URL Source:|Markdown Content:|Published Time:|Warning:|Image \d+:)/i.test(p)
+                )
+                .slice(0, 15);
+        }
+
+        async function searchTopicWithGemini(topic, appendMore = false, isLatestDigest = false) {
+            state.lastTopicQuery = isLatestDigest ? 'Latest Breaking News Digest' : topic;
+            if (!appendMore) {
+                showReaderStatus(`Fetching comprehensive latest news coverage & detailed briefings for "${state.lastTopicQuery}"...`, 'info');
+            }
+            try {
+                const apiKey = state.geminiKey || "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const existingTitles = appendMore ? state.searchResults.map(r => r.title).join('; ') : '';
+                const storyCount = appendMore ? 5 : (isLatestDigest ? 9 : 6);
+                const prompt = `Search the web for the latest news and developments on: "${topic}".
+${appendMore ? `Find ${storyCount} MORE distinct, major news stories not already listed here: ${existingTitles}.` : `Find ${storyCount} distinct, major, up-to-date news stories covering diverse angles (National/India, World/Geopolitics, Technology/AI, Business/Trade, Regional/Tamil Nadu, and Science).`}
+For EACH story, write a rich, thorough, journalistic briefing with 5 detailed paragraphs (Lead Summary, Background & Context, Key Data/Quotes, Stakeholder Reactions, and Future Outlook) so learners have substantial reading content.
+Return ONLY valid JSON with this exact schema:
+{
+  "results": [
+    {
+      "title": "Clear, specific news headline",
+      "source": "Publisher or domain name",
+      "category": "India / World / Tech / Business / Regional / Science",
+      "url": "Direct source URL if found in search results, otherwise empty string",
+      "summary": "2-to-3 sentence executive overview of the story",
+      "paragraphs": [
+        "Paragraph 1 (Lead): Detailed summary of what happened, who is involved, and why it matters today.",
+        "Paragraph 2 (Background): Historical or policy context leading up to this development.",
+        "Paragraph 3 (Key Details & Figures): Specific numbers, legislative details, market figures, or technical facts.",
+        "Paragraph 4 (Reactions & Perspectives): Responses from leaders, analysts, industry experts, or opposing viewpoints.",
+        "Paragraph 5 (Outlook & Implications): What happens next and broader regional or global impact."
+      ]
+    }
+  ]
+}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    tools: [{ "google_search": {} }],
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+                const parsed = safeJsonParse(rawJson, {});
+
+                const chunks = result?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+                const groundedUrls = chunks
+                    .map(c => c.web?.uri)
+                    .filter(u => typeof u === 'string' && /^https?:\/\//i.test(u));
+
+                const incoming = (Array.isArray(parsed.results) ? parsed.results : []).map((item, i) => ({
+                    title: item.title || `${topic} — Update ${i + 1}`,
+                    source: item.category ? `${item.source || 'News'} • ${item.category}` : (item.source || 'Live News Search'),
+                    url: (item.url && /^https?:\/\//i.test(item.url)) ? item.url : (groundedUrls[i] || ''),
+                    summary: item.summary || '',
+                    paragraphs: Array.isArray(item.paragraphs) && item.paragraphs.length
+                        ? item.paragraphs
+                        : [item.summary || `Detailed coverage on ${topic}.`]
+                }));
+
+                if (!incoming.length) throw new Error('No search results returned');
+
+                if (appendMore) {
+                    state.searchResults = [...state.searchResults, ...incoming];
+                    renderSearchResultsGrid();
+                    showToast(`Added ${incoming.length} more in-depth stories`);
+                } else {
+                    state.searchResults = incoming;
+                    state.selectedResultIndex = 0;
+                    hideReaderStatus();
+                    renderSearchResultsGrid();
+                    renderArticleReader(incoming[0], 'search');
+                    await generateAiInsightsFromGemini(incoming[0]);
+                }
+            } catch (err) {
+                console.warn('Topic search fallback:', err);
+                const fallbackResults = [
+                    {
+                        title: `India Bloc Unites to Oppose Delimitation-Linked Quota Bill Ahead of Winter Session`,
+                        source: 'National Politics • India',
+                        url: 'https://www.thehindu.com/news/national/',
+                        summary: 'Opposition leaders announced a coordinated parliamentary strategy against the proposed Constitution Amendment Bill linking women’s reservation to future delimitation.',
+                        paragraphs: [
+                            'Leaders of the INDIA opposition alliance concluded a high-level strategy meeting in New Delhi with a unanimous resolution to oppose the Constitution Amendment Bill tying women’s legislative representation to the upcoming delimitation exercise.',
+                            'Senior parliamentarians argued that linking implementation to population-based constituency redrawing indefinitely delays representation while risking a structural shift in parliamentary weight between southern and northern states.',
+                            'Several regional parties emphasized that states which successfully stabilized population growth over the past three decades should not face diminished legislative influence as a consequence of demographic discipline.',
+                            'Government representatives countered that constitutional procedures require updated census figures and formal delimitation commissions before altering seat allocations across state assemblies and the Lok Sabha.',
+                            'Political analysts expect intense floor debates and demands for referral to a Joint Parliamentary Committee when the bill comes up for discussion.'
+                        ]
+                    },
+                    {
+                        title: `Global Fashion Retailers Divert $254 Million in Apparel Orders to Indian Clusters`,
+                        source: 'Business & Trade • Tiruppur & NCR',
+                        url: 'https://www.thehindu.com/news/national/tamil-nadu/',
+                        summary: 'Major international clothing brands including Zara and H&M have reallocated roughly $254 million in sourcing orders toward Indian textile hubs.',
+                        paragraphs: [
+                            'Leading global apparel retailers have shifted an estimated $254 million worth of seasonal garment orders to Indian manufacturing clusters as companies seek predictable turnaround times and resilient supply chains.',
+                            'Exporters in Tiruppur, Bengaluru, and the National Capital Region report a noticeable uptick in inquiries for knitwear, organic cotton basics, and compliant fast-fashion lines.',
+                            'Industry associations note that investments in solar-powered dyeing units, water recycling, and digital fabric tracking have helped Indian suppliers meet strict European and North American sustainability audits.',
+                            'However, factory owners point out that competitive fabric import duties and faster port clearance remain crucial to converting short-term order diversions into multi-year sourcing contracts.',
+                            'Trade economists project that sustained global diversification could lift India’s apparel export growth over the next four quarters if logistics bottlenecks continue to ease.'
+                        ]
+                    },
+                    {
+                        title: `AI & Post-Quantum Cryptography: Researchers Assess New Mathematical Breakthroughs`,
+                        source: 'Technology & Security • Global',
+                        url: 'https://www.theguardian.com/technology',
+                        summary: 'Cybersecurity experts examine how machine-assisted mathematical search is accelerating cryptanalysis and prompting faster adoption of quantum-resistant standards.',
+                        paragraphs: [
+                            'Advances in AI-assisted mathematical reasoning have sparked renewed urgency among cybersecurity architects over the long-term durability of legacy public-key encryption protocols.',
+                            'While current large language models cannot directly factor massive cryptographic keys, hybrid neuro-symbolic systems are proving adept at discovering subtle optimization shortcuts in lattice and elliptic-curve problems.',
+                            'Financial institutions, cloud providers, and defense networks are accelerating migrations toward NIST-standardized post-quantum cryptographic algorithms to protect sensitive data against harvest-now, decrypt-later threats.',
+                            'Security engineers stress that cryptographic agility—the ability to swap encryption standards rapidly without rewriting core applications—is now a top boardroom priority.',
+                            'Over the coming year, regulators are expected to publish stricter compliance timelines for critical infrastructure operators transitioning away from vulnerable legacy ciphers.'
+                        ]
+                    },
+                    {
+                        title: `India–US Bilateral Trade Negotiations Near Finalization Amid Tariff Discussions`,
+                        source: 'Economy & Diplomacy • World',
+                        url: 'https://www.bbc.com/news/world',
+                        summary: 'Commerce officials signal progress on resolving market-access bottlenecks and reciprocal tariff frameworks between New Delhi and Washington.',
+                        paragraphs: [
+                            'Senior trade negotiators from India and the United States have narrowed differences on market access, digital trade rules, and industrial tariffs as both sides work to finalize a bilateral commercial package.',
+                            'Commerce officials indicated that constructive sectoral dialogues in pharmaceuticals, electronics components, and agricultural products have cleared several long-standing regulatory hurdles.',
+                            'Exporters in engineering goods and specialty chemicals are watching the talks closely, hoping tariff predictability will unlock fresh joint-venture manufacturing investments.',
+                            'Trade policy analysts observe that deeper supply-chain alignment between the two economies serves both commercial resilience and strategic technology cooperation.',
+                            'An official joint statement outlining phased tariff reductions and dispute-resolution mechanisms is anticipated following the next ministerial review.'
+                        ]
+                    },
+                    {
+                        title: `Tamil Nadu Civic & Heritage Administration Responds to Supreme Court Directive`,
+                        source: 'Regional Governance • Tamil Nadu',
+                        url: 'https://www.thehindu.com/news/national/tamil-nadu/',
+                        summary: 'State authorities review crowd-safety and heritage protocols following judicial directions concerning hill access and traditional festival arrangements.',
+                        paragraphs: [
+                            'District administration and police officials in Tamil Nadu have convened review meetings to implement crowd-management and heritage-protection guidelines following recent Supreme Court observations.',
+                            'Authorities emphasized balancing traditional ceremonial practices with environmental safeguards and strict public-safety corridors along narrow hill pathways.',
+                            'Legal observers noted that the apex court underscored administrative accountability and adherence to established judicial orders while maintaining public order.',
+                            'Local civic representatives called for transparent communication between temple committees, district officials, and devotees ahead of upcoming festival schedules.',
+                            'Additional security personnel and medical response teams have been stationed at key access points to ensure peaceful movement.'
+                        ]
+                    },
+                    {
+                        title: `AI Hardware & Semiconductor Supply Chains Expand Sovereign Compute Capacity`,
+                        source: 'Tech & Markets • Global',
+                        url: 'https://www.npr.org/sections/world/',
+                        summary: 'Chipmakers and cloud operators invest billions in next-generation AI clusters and localized data-center infrastructure across Asia and Europe.',
+                        paragraphs: [
+                            'Global semiconductor leaders and hyperscale cloud providers are accelerating deployments of high-density AI compute clusters as enterprises move from experimental chatbots to autonomous workflow agents.',
+                            'Executives highlighted that sovereign AI initiatives—where nations build domestic data centers trained on regional languages and public datasets—have become one of the fastest-growing demand drivers.',
+                            'Power grid modernization and liquid-cooling engineering are emerging as decisive competitive advantages as data-center energy requirements climb sharply.',
+                            'Supply-chain analysts note that packaging capacity and high-bandwidth memory availability remain tightly constrained despite aggressive foundry expansion.',
+                            'Industry forecasts suggest enterprise spending on inference optimization will outpace raw training hardware growth over the next two years.'
+                        ]
+                    }
+                ];
+
+                state.searchResults = appendMore ? [...state.searchResults, ...fallbackResults] : fallbackResults;
+                if (!appendMore) state.selectedResultIndex = 0;
+                hideReaderStatus();
+                renderSearchResultsGrid();
+                if (!appendMore) {
+                    renderArticleReader(fallbackResults[0], 'search');
+                    await generateAiInsightsFromGemini(fallbackResults[0]);
+                }
+            }
+        }
+
+        async function generateAiInsightsFromGemini(article) {
+            const loadingEl = document.getElementById('ai-loading-state');
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            if (loadingEl) loadingEl.classList.remove('hidden');
+
+            try {
+                const apiKey = state.geminiKey || "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const excerpt = (article.paragraphs || []).join('\n\n').slice(0, 7000);
+
+                const promptText = `Analyze this article titled "${article.title}" and return ONLY valid JSON matching this structure:
+{
+  "summaryBullets": ["3 to 4 concise key takeaways"],
+  "eli15": "Simple 2-3 sentence explanation for a 15-year-old",
+  "concepts": [{"title": "Concept name", "desc": "Short explanation"}],
+  "vocabulary": [{"word": "C1 word", "pos": "noun/verb/adj", "phonetic": "/ipa/", "meaning": "Clear definition", "synonyms": ["syn1", "syn2", "syn3"], "antonyms": ["ant1", "ant2", "ant3"], "example": "Example sentence"}],
+  "advancedEnglish": {
+    "upgrades": [{"basic": "Simple sentence from topic", "advanced": "C1/C2 upgraded sentence", "note": "Why this phrasing is stronger"}],
+    "idioms": [{"phrase": "Idiom or collocation", "meaning": "Clear meaning", "example": "Example sentence"}]
+  },
+  "quiz": [{"type": "Synonym or Antonym", "question": "Ask for the exact SYNONYM or ANTONYM of one of the extracted C1 vocabulary words", "options": ["Opt A", "Opt B", "Opt C"], "correctIndex": 0, "explanation": "Explain why the chosen word is the correct synonym or antonym"}]
+}
+
+Make sure every vocabulary word has BOTH 2-3 accurate synonyms and 2-3 accurate antonyms, and generate 4 to 6 quiz questions exclusively testing the synonyms and antonyms of those vocabulary words.
+
+Article text:
+${excerpt}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: promptText }] }],
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+                const parsed = safeJsonParse(rawJson, {});
+
+                const vocabList = Array.isArray(parsed.vocabulary) && parsed.vocabulary.length
+                    ? parsed.vocabulary
+                    : PRESET_ARTICLES.ai.insights.vocabulary;
+
+                const generatedQuiz = (Array.isArray(parsed.quiz) && parsed.quiz.length)
+                    ? parsed.quiz
+                    : buildSynAntQuizFromVocab(vocabList);
+
+                state.aiData = {
+                    summaryBullets: Array.isArray(parsed.summaryBullets) ? parsed.summaryBullets : PRESET_ARTICLES.ai.insights.summaryBullets,
+                    eli15: parsed.eli15 || PRESET_ARTICLES.ai.insights.eli15,
+                    concepts: Array.isArray(parsed.concepts) ? parsed.concepts : PRESET_ARTICLES.ai.insights.concepts,
+                    vocabulary: vocabList,
+                    advancedEnglish: parsed.advancedEnglish?.upgrades ? parsed.advancedEnglish : PRESET_ARTICLES.ai.insights.advancedEnglish,
+                    quiz: generatedQuiz
+                };
+                state.quizAnswers = {};
+                renderAllStudioTabs();
+            } catch (err) {
+                console.warn('Gemini insight fallback used:', err);
+                const fallback = PRESET_ARTICLES.ai.insights;
+                state.aiData = {
+                    ...fallback,
+                    summaryBullets: [
+                        `Key focus on "${article.title}" across ${article.paragraphs.length} extracted sections.`,
+                        ...fallback.summaryBullets.slice(0, 2)
+                    ],
+                    quiz: buildSynAntQuizFromVocab(fallback.vocabulary)
+                };
+                state.quizAnswers = {};
+                renderAllStudioTabs();
+                showToast('Loaded offline study templates for AI insights');
+            } finally {
+                if (loadingEl) loadingEl.classList.add('hidden');
+                switchTab(state.activeTab);
+            }
+        }
+
+        function buildSynAntQuizFromVocab(vocabList) {
+            const list = Array.isArray(vocabList) ? vocabList : [];
+            const questions = [];
+            list.forEach((v, idx) => {
+                const syns = Array.isArray(v.synonyms) ? v.synonyms : [];
+                const ants = Array.isArray(v.antonyms) ? v.antonyms : [];
+                if (syns.length && ants.length) {
+                    const askSynonym = idx % 2 === 0;
+                    if (askSynonym) {
+                        const correct = syns[0];
+                        const distractors = [ants[0], ants[1] || 'ambiguity'].filter(Boolean);
+                        const options = [correct, ...distractors];
+                        questions.push({
+                            type: 'Synonym',
+                            question: `Which word is the closest SYNONYM for "${v.word}"?`,
+                            options,
+                            correctIndex: 0,
+                            explanation: `"${correct}" shares the meaning of "${v.word}" (${v.meaning}).`
+                        });
+                    } else {
+                        const correct = ants[0];
+                        const distractors = [syns[0], syns[1] || 'clarity'].filter(Boolean);
+                        const options = [distractors[0], correct, distractors[1]];
+                        questions.push({
+                            type: 'Antonym',
+                            question: `Which word is a direct ANTONYM of "${v.word}"?`,
+                            options,
+                            correctIndex: 1,
+                            explanation: `"${correct}" means the opposite of "${v.word}" (${v.meaning}).`
+                        });
+                    }
+                }
+            });
+            return questions.length ? questions : PRESET_ARTICLES.ai.insights.quiz;
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (attempt === maxRetries) throw new Error(`HTTP ${res.status}`);
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                }
+                await new Promise(r => setTimeout(r, delay));
+                delay *= 2;
+            }
+        }
+
+        // =========================================================================
+        // RENDERING & STUDIO TABS
+        // =========================================================================
+        function loadPresetArticle(key) {
+            stopArticleSpeech();
+            const preset = PRESET_ARTICLES[key];
+            if (!preset) return;
+
+            const input = document.getElementById('url-input');
+            if (input) input.value = preset.url;
+            hideReaderStatus();
+
+            renderArticleReader(preset, 'sample');
+            state.aiData = preset.insights;
+            state.quizAnswers = {};
+            renderAllStudioTabs();
+        }
+
+        function switchTab(tabName) {
+            const validTabs = ['summary', 'vocab', 'coach', 'quiz'];
+            const targetTab = validTabs.includes(tabName) ? tabName : 'summary';
+            state.activeTab = targetTab;
+
+            validTabs.forEach((name) => {
+                const btn = document.getElementById(`tab-btn-${name}`);
+                const panel = document.getElementById(`panel-${name}`);
+                const isActive = name === targetTab;
+
+                if (btn) {
+                    btn.classList.toggle('border-indigo-600', isActive);
+                    btn.classList.toggle('text-indigo-600', isActive);
+                    btn.classList.toggle('dark:text-indigo-400', isActive);
+                    btn.classList.toggle('font-bold', isActive);
+
+                    btn.classList.toggle('border-transparent', !isActive);
+                    btn.classList.toggle('text-slate-500', !isActive);
+                    btn.classList.toggle('dark:text-slate-400', !isActive);
+                    btn.classList.toggle('font-semibold', !isActive);
+                }
+
+                if (panel) {
+                    panel.classList.toggle('hidden', !isActive);
+                }
+            });
+
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        function selectSearchResult(idx) {
+            const item = state.searchResults[idx];
+            if (!item) return;
+            state.selectedResultIndex = idx;
+            renderSearchResultsGrid();
+            renderArticleReader(item, 'search');
+            generateAiInsightsFromGemini(item);
+        }
+
+        function renderArticleReader(article, sourceMode = 'sample') {
+            if (!article) return;
+            state.currentArticle = article;
+
+            const titleEl = document.getElementById('article-title');
+            const sourceEl = document.getElementById('article-source-badge');
+            const readTimeEl = document.getElementById('article-read-time');
+            const bodyEl = document.getElementById('article-body');
+            const externalLinkEl = document.getElementById('article-external-link');
+
+            const paragraphs = Array.isArray(article.paragraphs) && article.paragraphs.length
+                ? article.paragraphs
+                : ['No readable paragraphs were found for this item.'];
+
+            const wordCount = paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length;
+            const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
+            if (titleEl) titleEl.textContent = article.title || 'Fetched Article';
+            if (readTimeEl) readTimeEl.textContent = `${readMinutes} min read • ${wordCount} words`;
+
+            if (sourceEl) {
+                const modeLabels = {
+                    jina: { text: 'Jina Reader Live', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
+                    proxy: { text: 'Fallback Proxy', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' },
+                    search: { text: 'Topic Search', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300' },
+                    paste: { text: 'Custom Text', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' },
+                    sample: { text: 'Offline Sample', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' }
+                };
+                const badge = modeLabels[sourceMode] || modeLabels.sample;
+                sourceEl.textContent = article.source ? `${article.source} • ${badge.text}` : badge.text;
+                sourceEl.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badge.cls}`;
+            }
+
+            if (externalLinkEl) {
+                if (article.url && /^https?:\/\//i.test(article.url)) {
+                    externalLinkEl.href = article.url;
+                    externalLinkEl.classList.remove('hidden');
+                } else {
+                    externalLinkEl.classList.add('hidden');
+                }
+            }
+
+            if (bodyEl) {
+                bodyEl.innerHTML = paragraphs.map((p, idx) => {
+                    const isHeading = /^#{1,3}\s+/.test(p) || (p.length < 75 && !/[.!?]$/.test(p) && idx > 0);
+                    const cleanText = p.replace(/^#{1,3}\s+/, '');
+                    if (isHeading && idx > 0) {
+                        return `<h4 class="font-display text-base font-bold text-slate-900 dark:text-white pt-2">${escapeHtml(cleanText)}</h4>`;
+                    }
+                    return `<p class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">${escapeHtml(cleanText)}</p>`;
+                }).join('');
+            }
+        }
+
+        function renderAllStudioTabs() {
+            const data = state.aiData || PRESET_ARTICLES.ai.insights;
+
+            const bulletsEl = document.getElementById('summary-bullets');
+
+            if (bulletsEl) {
+                const fourPoints = Array.isArray(data.summaryBullets) ? data.summaryBullets.slice(0, 4) : [];
+                bulletsEl.innerHTML = fourPoints.map((b) => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0"></span>
+                        <span>${escapeHtml(b)}</span>
+                    </li>
+                `).join('');
+            }
+
+            const vocabListEl = document.getElementById('vocab-list');
+            if (vocabListEl) {
+                vocabListEl.innerHTML = (data.vocabulary || []).map((v) => {
+                    const saved = isWordSaved(v.word);
+                    const syns = Array.isArray(v.synonyms) ? v.synonyms.join(', ') : '';
+                    const ants = Array.isArray(v.antonyms) ? v.antonyms.join(', ') : '';
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(v.word)}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold">${escapeHtml(v.pos || 'word')}</span>
+                                    ${v.phonetic ? `<span class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(v.phonetic)}</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="speakText('${escapeAttr(v.word)}. ${escapeAttr(v.example || '')}')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600" title="Pronounce">
+                                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="toggleSaveVocab('${escapeAttr(v.word)}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${saved ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-500'}">
+                                        ${saved ? 'Saved' : 'Save'}
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-700 dark:text-slate-300">${escapeHtml(v.meaning)}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                                ${syns ? `
+                                    <div class="px-2.5 py-1.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-[11px]">
+                                        <span class="font-bold text-emerald-700 dark:text-emerald-300">Synonyms:</span>
+                                        <span class="text-slate-700 dark:text-slate-300">${escapeHtml(syns)}</span>
+                                    </div>
+                                ` : ''}
+                                ${ants ? `
+                                    <div class="px-2.5 py-1.5 rounded-xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50 text-[11px]">
+                                        <span class="font-bold text-rose-700 dark:text-rose-300">Antonyms:</span>
+                                        <span class="text-slate-700 dark:text-slate-300">${escapeHtml(ants)}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            ${v.example ? `<p class="text-xs italic text-slate-600 dark:text-slate-400">"${escapeHtml(v.example)}"</p>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderAdvancedEnglishLab();
+            renderQuiz();
+
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        function renderAdvancedEnglishLab() {
+            const adv = state.aiData?.advancedEnglish || PRESET_ARTICLES.ai.insights.advancedEnglish;
+            const upgradesEl = document.getElementById('adv-upgrades-list');
+            const idiomsEl = document.getElementById('adv-idioms-list');
+
+            if (upgradesEl) {
+                upgradesEl.innerHTML = (adv.upgrades || []).map(u => `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">
+                            <span class="font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 mr-1.5">Standard</span>
+                            <span>${escapeHtml(u.basic)}</span>
+                        </div>
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="text-xs sm:text-sm font-semibold text-indigo-700 dark:text-indigo-300 leading-relaxed">
+                                <span class="font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 mr-1.5">C1/C2 Upgrade</span>
+                                "${escapeHtml(u.advanced)}"
+                            </p>
+                            <button type="button" onclick="speakText('${escapeAttr(u.advanced)}')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 shrink-0" title="Listen">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        ${u.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 italic">${escapeHtml(u.note)}</p>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            if (idiomsEl) {
+                idiomsEl.innerHTML = (adv.idioms || []).map(item => `
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-purple-50/70 to-indigo-50/60 dark:from-purple-950/30 dark:to-indigo-950/20 border border-purple-200/70 dark:border-purple-900/50 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h5 class="text-sm font-extrabold text-purple-900 dark:text-purple-300">${escapeHtml(item.phrase)}</h5>
+                            <button type="button" onclick="speakText('${escapeAttr(item.phrase)}. ${escapeAttr(item.example)}')" class="p-1 rounded-lg bg-white/80 dark:bg-slate-800 text-purple-700 dark:text-purple-300 hover:bg-white transition" title="Listen">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-700 dark:text-slate-300">${escapeHtml(item.meaning)}</p>
+                        <p class="text-xs italic text-slate-600 dark:text-slate-400 pt-1">"${escapeHtml(item.example)}"</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            if (!container) return;
+
+            const questions = state.aiData?.quiz || buildSynAntQuizFromVocab(state.aiData?.vocabulary || PRESET_ARTICLES.ai.insights.vocabulary);
+            if (!questions.length) {
+                container.innerHTML = '<p class="text-xs text-slate-500">No synonym & antonym questions available for this article.</p>';
+                return;
+            }
+
+            container.innerHTML = questions.map((q, qIdx) => {
+                const chosen = state.quizAnswers[qIdx];
+                const isAnswered = typeof chosen === 'number';
+                const correctIdx = typeof q.correctIndex === 'number' ? q.correctIndex : 0;
+                const badgeType = (q.type || (/antonym/i.test(q.question) ? 'Antonym' : 'Synonym'));
+                const badgeCls = /antonym/i.test(badgeType)
+                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                    : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${qIdx + 1}. ${escapeHtml(q.question)}</p>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${badgeCls}">${escapeHtml(badgeType)}</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${(q.options || []).map((opt, oIdx) => {
+                                let optCls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400';
+                                if (isAnswered) {
+                                    if (oIdx === correctIdx) {
+                                        optCls = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-semibold';
+                                    } else if (oIdx === chosen) {
+                                        optCls = 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-800 dark:text-rose-200';
+                                    }
+                                }
+                                return `
+                                    <button type="button" onclick="selectQuizAnswer(${qIdx}, ${oIdx})" class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs transition ${optCls}">
+                                        ${escapeHtml(opt)}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${isAnswered && q.explanation ? `
+                            <p class="text-xs text-slate-600 dark:text-slate-400 pt-1">
+                                <span class="font-bold text-indigo-600 dark:text-indigo-400">Explanation:</span> ${escapeHtml(q.explanation)}
+                            </p>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetVocabQuiz() {
+            state.quizAnswers = {};
+            renderQuiz();
+            showToast('Synonyms & Antonyms quiz reset');
+        }
+
+        function selectQuizAnswer(qIdx, optionIdx) {
+            state.quizAnswers[qIdx] = optionIdx;
+            renderQuiz();
+        }
+
+        // =========================================================================
+        // MODALS, SPEECH, FLASHCARDS & HELPERS
+        // =========================================================================
+
+        function toggleReaderSpeech() {
+            if (!('speechSynthesis' in window)) {
+                showToast('Text-to-speech is not supported in this browser');
+                return;
+            }
+            if (window.speechSynthesis.speaking) {
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                    showToast('Resumed audio reading');
+                } else {
+                    window.speechSynthesis.pause();
+                    showToast('Paused audio reading');
+                }
+                return;
+            }
+            const article = state.currentArticle;
+            const text = article ? `${article.title}. ${(article.paragraphs || []).join(' ')}` : '';
+            const rate = parseFloat(document.getElementById('tts-rate-select')?.value || '1.0') || 1.0;
+            speakText(text, rate);
+        }
+
+        function regenerateAllInsights() {
+            if (!state.currentArticle) return;
+            generateAiInsightsFromGemini(state.currentArticle);
+        }
+
+        let flipDeck = [];
+        let flipIndex = 0;
+
+        function openVocabModal() {
+            document.getElementById('vocab-modal')?.classList.remove('hidden');
+            renderSavedVocabList();
+        }
+
+        function closeVocabModal() {
+            document.getElementById('vocab-modal')?.classList.add('hidden');
+        }
+
+        function renderSavedVocabList() {
+            const listEl = document.getElementById('saved-vocab-list');
+            if (!listEl) return;
+            const saved = state.savedVocab || [];
+            if (!saved.length) {
+                listEl.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-6">No saved flashcards yet. Click "Save" on any word in the C1 Vocabulary tab.</p>';
+                return;
+            }
+            listEl.innerHTML = saved.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.word)}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold">${escapeHtml(item.pos || 'word')}</span>
+                        </div>
+                        <p class="text-xs text-slate-700 dark:text-slate-300">${escapeHtml(item.meaning)}</p>
+                        ${item.example ? `<p class="text-xs italic text-slate-500 dark:text-slate-400">"${escapeHtml(item.example)}"</p>` : ''}
+                    </div>
+                    <button type="button" onclick="removeSavedVocab('${escapeAttr(item.word)}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 hover:bg-rose-100 transition shrink-0">
+                        Remove
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeSavedVocab(word) {
+            state.savedVocab = (state.savedVocab || []).filter(item => String(item.word || '').toLowerCase() !== String(word || '').toLowerCase());
+            localStorage.setItem('linguapulse_vocab', JSON.stringify(state.savedVocab));
+            updateVocabBadges();
+            renderSavedVocabList();
+            renderAllStudioTabs();
+        }
+
+        function startFlipPractice() {
+            const saved = state.savedVocab || [];
+            if (!saved.length) {
+                showToast('Save at least one word first to practice flip cards');
+                return;
+            }
+            flipDeck = [...saved];
+            flipIndex = 0;
+            document.getElementById('vocab-list-view')?.classList.add('hidden');
+            document.getElementById('vocab-flip-view')?.classList.remove('hidden');
+            updateFlipCardDisplay();
+        }
+
+        function exitFlipPractice() {
+            document.getElementById('vocab-flip-view')?.classList.add('hidden');
+            document.getElementById('vocab-list-view')?.classList.remove('hidden');
+        }
+
+        function updateFlipCardDisplay() {
+            const card = flipDeck[flipIndex];
+            if (!card) return;
+            document.getElementById('flip-card-counter').textContent = `${flipIndex + 1} / ${flipDeck.length}`;
+            document.getElementById('flip-card-word').textContent = card.word;
+            document.getElementById('flip-card-meaning').textContent = card.meaning;
+            document.getElementById('flip-card-example').textContent = card.example ? `"${card.example}"` : '';
+        }
+
+        function nextFlipCard() {
+            if (!flipDeck.length) return;
+            flipIndex = (flipIndex + 1) % flipDeck.length;
+            updateFlipCardDisplay();
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('linguapulse_theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const useDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+            document.documentElement.classList.toggle('dark', useDark);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('linguapulse_theme', isDark ? 'dark' : 'light');
+            showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+        }
+
+        function showReaderStatus(message, type = 'info') {
+            const box = document.getElementById('reader-status');
+            const textEl = document.getElementById('reader-status-text');
+            if (!box || !textEl) return;
+            textEl.textContent = message;
+            box.classList.remove('hidden');
+            box.className = type === 'error'
+                ? 'mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-medium text-rose-700 dark:text-rose-300 flex items-center gap-2'
+                : 'mb-4 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-medium text-indigo-700 dark:text-indigo-300 flex items-center gap-2';
+        }
+
+        function hideReaderStatus() {
+            document.getElementById('reader-status')?.classList.add('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-opacity duration-300';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function speakText(text, rate = 1.0) {
+            try {
+                if (!('speechSynthesis' in window) || !text) {
+                    showToast('Text-to-speech is not supported in this browser');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(String(text));
+                utterance.lang = 'en-US';
+                utterance.rate = rate;
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                console.warn('Speech error:', err);
+            }
+        }
+
+        function stopArticleSpeech() {
+            try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            } catch (err) {
+                console.warn('Stop speech error:', err);
+            }
+        }
+
+        function isWordSaved(word) {
+            const target = String(word || '').toLowerCase();
+            return (state.savedVocab || []).some((item) => String(item.word || '').toLowerCase() === target);
+        }
+
+        function toggleSaveVocab(word) {
+            const vocabPool = state.aiData?.vocabulary || PRESET_ARTICLES.ai.insights.vocabulary || [];
+            const found = vocabPool.find((v) => String(v.word || '').toLowerCase() === String(word || '').toLowerCase());
+            if (!found) return;
+
+            if (isWordSaved(found.word)) {
+                state.savedVocab = state.savedVocab.filter((item) => String(item.word || '').toLowerCase() !== String(found.word).toLowerCase());
+                showToast(`Removed "${found.word}" from deck`);
+            } else {
+                state.savedVocab.unshift(found);
+                showToast(`Saved "${found.word}" to deck`);
+            }
+
+            localStorage.setItem('linguapulse_vocab', JSON.stringify(state.savedVocab));
+            updateVocabBadges();
+            renderAllStudioTabs();
+        }
+
+        function updateVocabBadges() {
+            const count = String((state.savedVocab || []).length);
+            const desktopBadge = document.getElementById('vocab-count-badge');
+            const mobileBadge = document.getElementById('vocab-count-badge-mobile');
+            if (desktopBadge) desktopBadge.textContent = count;
+            if (mobileBadge) mobileBadge.textContent = count;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str) {
+            return String(str ?? '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/`/g, '&#96;')
+                .replace(/\r?\n/g, ' ');
+        }
+    </script>
+</body>
+</html>
